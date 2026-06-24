@@ -1,0 +1,33 @@
+class MyIndicator extends UserDefinedIndicator {
+    
+    onInit(data) {
+        this.setName("Aggressive Scalper Pro");
+        this.setOverlay(true);
+    }
+
+    onCalculate(data) {
+        const close = data.getCloseSeries();
+        const index = data.getCurrentIndex();
+        
+        if (index < 20) return;
+
+        // Fast Volatility Ribbon Boundaries
+        const emaFast = data.ema(close, 3);
+        const emaSlow = data.ema(close, 15);
+        
+        const isBull = emaFast[index] > emaSlow[index];
+        const currentClose = close[index];
+        const prevClose = close[index - 1];
+
+        // Core Reversal Trigger
+        if (isBull && currentClose > prevClose) {
+            this.drawShape(index, "shape.labelup", "below", "green", "🚀 CALL");
+        } else if (!isBull && currentClose < prevClose) {
+            this.drawShape(index, "shape.labeldown", "above", "red", "📉 PUT");
+        }
+
+        // Plotting Ribbon lines on screen
+        this.plotLine("Fast Ribbon", emaFast, isBull ? "green" : "red", 1);
+        this.plotLine("Slow Ribbon", emaSlow, isBull ? "green" : "red", 2);
+    }
+}
